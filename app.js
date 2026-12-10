@@ -67,7 +67,7 @@ function activity(id){const a=D.activities.find(a=>a.activity_id==id);if(!a)retu
  <div class="row" style="margin-top:12px"><button class="btn o sm" data-a="ics" data-id="${id}">${ic('cal',16)} Add to calendar</button><button class="btn o sm" data-a="img" data-id="${id}">${ic('dl',16)} Export image</button></div><button class="btn o b" style="margin-top:12px" data-a="copy" data-id="${esc(location.origin+location.pathname+'#/join/'+(D.groups.find(g=>g.group_id==a.group_id)||{}).invite_code+'/'+id)}">${ic('copy',16)} Copy link</button>${updInfo(a)}`}
 function profile(){const s=stats();return topBars()+`<div class="row"><h1>${esc(D.player.name)}</h1><button class="ib" data-a="mod" data-id="rename" aria-label="Edit name">${ic('pencil')}</button></div><div class="dark"><div class="tiles" style="color:#fff"><div style="background:none;padding:0"><b>${s.pl}</b><div class="m">Played</div></div><div style="background:none;padding:0"><b>${s.rel==null?'–':s.rel+'%'}</b><div class="m">Reliability</div></div><div style="background:none;padding:0"><b>${s.late}</b><div class="m">Late withdrawals</div></div></div></div>
  <h2>My code</h2><div class="code">${code}</div><div class="col"><button class="btn o b" data-a="copy" data-id="${code}">${ic('copy',16)} Copy code</button><button class="btn o b" data-a="help">${ic('help',18)} How it works</button><button class="btn o b" data-a="logout">Log out</button></div>`}
-const helpSheet=()=>`<div class="sheet" data-a="help"><div data-a="stop"><div class="row"><h2 style="margin:0">How it works</h2><button class="ib" data-a="help" aria-label="Close">${ic('x')}</button></div><ol>
+const helpSheet=()=>`<div class="sheet" data-a="help"><div data-a="stop"><div class="row"><h2 style="margin:0">How it works</h2><button class="ib" data-a="help" aria-label="Close">${ic('x')}</button></div><button class="btn o b" style="margin:12px 0" data-a="wel">Read the welcome message again</button><ol>
 <li>Install the app: on iPhone, Share then Add to Home Screen; on Android, menu then Install app.</li><li>Your code (in Profile) restores your account on another phone.</li><li>Join a group with its invite link or code, or create your own.</li>
 <li>Tap I'm in on a match. Spots follow arrival order; extra players wait for a withdrawal.</li><li>At the minimum number of players, the match turns confirmed. The organiser then books the field and enters the price.</li>
 <li>Withdrawing less than 24 h before kick-off counts as a late withdrawal in your reliability score.</li><li>Anyone can edit or cancel a match: it runs on trust.</li></ol></div></div>`;
@@ -110,7 +110,8 @@ function img(a){const R=regs(a),c=cap(a),L=R.slice(0,18),W=1080,H=560+L.length*6
 const imgSheet=()=>`<div class="sheet" data-a="closeimg"><div data-a="stop"><div class="row"><h2 style="margin:0">Match image</h2><button class="ib" data-a="closeimg" aria-label="Close">${ic('x')}</button></div><img src="${imgUrl}" alt="Match summary" style="width:100%;border-radius:14px;margin:12px 0"><div class="col"><a class="btn r b" download="match.png" href="${imgUrl}">Download image</a>${navigator.canShare?'<button class="btn o b" data-a="shimg">Share</button>':''}</div></div></div>`;
 let modal=null,flt='all';
 const ir=(i,h)=>`<div class="ir">${ic(i,18)}<span>${h}</span></div>`,okUrl=u=>/^https?:\/\//i.test(u||'');
-const mSheet=()=>{const m=modal,f=m.t=='field'&&m.v?D.venues.find(x=>x.venue_id==m.v):null,I=(id,ph,val,ty='text')=>`<input id="${id}" type="${ty}" placeholder="${ph}" aria-label="${ph}" value="${esc(val)}" maxlength="120">`;
+const mSheet=()=>modal.t=='welcome'?wSheet():mSheet0();
+const mSheet0=()=>{const m=modal,f=m.t=='field'&&m.v?D.venues.find(x=>x.venue_id==m.v):null,I=(id,ph,val,ty='text')=>`<input id="${id}" type="${ty}" placeholder="${ph}" aria-label="${ph}" value="${esc(val)}" maxlength="120">`;
  const b={group:`<h2>Create a group</h2><div class="col">${I('gn','Group name','')}<button class="btn r b" data-a="cg">Create</button></div>`,
  join:`<h2>Join a group</h2><div class="col">${I('jc','Invite code','')}<button class="btn r b" data-a="jg">Join</button></div>`,
  rename:`<h2>Your name</h2><p class="m">First and last name, or a nickname.</p><div class="col">${I('rn','Name or nickname',D.player.name)}<button class="btn r b" data-a="rnm">Save</button></div>`,
@@ -124,10 +125,17 @@ const roster=a=>{let k=0;const all=D.regs.filter(r=>r.activity_id==a.activity_id
   return `<div class="pl row ${w?'w':''}"><span>${k}. ${rn(r)}${w?' <span class="m">· waiting list</span>':''}</span><span>${a.price_total&&!w?`<button class="${r.paid=='1'?'paid':'m'}" data-a="paid" data-id="${r.reg_id}" data-v="${r.paid=='1'?0:1}">${r.paid=='1'?'Paid':'Mark paid'}</button> `:''}<button data-a="wd" data-id="${r.reg_id}" aria-label="Remove">${ic('x',16)}</button></span></div>`}).join('')||'<p class="m">Nobody yet.</p>'};
 const mapUrl=q=>{const e=encodeURIComponent(q),u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)?'https://maps.apple.com/?q='+e:/Android/.test(u)?'geo:0,0?q='+e:'https://www.google.com/maps/search/?api=1&query='+e};
 const updInfo=a=>{const d=new Date(a.updated_at||a.created_at);return isNaN(d)?'':`<p class="m upd">Last updated ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}, ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</p>`};
+const wSheet=()=>`<div class="sheet" data-a="cmod"><div data-a="stop"><div class="row"><span></span><button class="ib" data-a="cmod" aria-label="Close">${ic('x')}</button></div>
+ <h2>${esc(WELCOME.title)}</h2><p class="m" style="font-size:15px">${esc(WELCOME.intro)}</p>${(WELCOME.points||[]).map(p=>`<div class="wp">${ic(p.icon||'info',22)}<div><b>${esc(p.title)}</b><div class="m">${esc(p.text)}</div></div></div>`).join('')}
+ <button class="btn r b" style="margin-top:8px" data-a="cmod">${esc(WELCOME.button||'OK')}</button></div></div>`;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+function maybeWelcome(){try{const t=today(),k='sib_w'+(WELCOME.version||1),f=localStorage.getItem(k+'_first')||t;localStorage.setItem(k+'_first',f);
+ const d=Math.round((new Date(t+'T12:00')-new Date(f+'T12:00'))/864e5);
+ if(d<(WELCOME.days||5)&&localStorage.getItem(k+'_last')!=t){localStorage.setItem(k+'_last',t);modal={t:'welcome'};render()}}catch(e){}}
 // ---- render & events
 function render(){const [r,id]=location.hash.slice(2).split('/'),n=$('#nav');
- if(code&&!D){$('#app').innerHTML='<p class="m" style="padding:60px 0;text-align:center">Loading your matches…</p>';n.innerHTML='';return}
- if(!code||!D){$('#app').innerHTML=welcome();n.innerHTML='';return}
+ if(code&&!D){$('#app').innerHTML='<p class="m" style="padding:60px 0;text-align:center">Loading your matches…</p>'+(modal?mSheet():'');n.innerHTML='';return}
+ if(!code||!D){$('#app').innerHTML=welcome()+(modal?mSheet():'');n.innerHTML='';return}
  const v={'':home,groups,g:group,a:activity,new:newAct,me:profile,cal:calendar,p:players}[r]||home;
  $('#app').innerHTML=(offline?'<p class="off">Offline: showing saved data</p>':'')+v(id)+(help?helpSheet():'')+(imgUrl?imgSheet():'')+(modal?mSheet():'');
  const b=(h,i,l,on)=>`<button data-a="go" data-id="${h}" class="${on?'on':''}">${ic(i)}${l}</button>`;
@@ -137,7 +145,7 @@ function ngc(){const g=$('#ng');if(g)$('#nv').innerHTML=D.venues.filter(v=>v.gro
 const val=i=>($(i)||{}).value||'';
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t||busy)return;const {a,id,v,g}=t.dataset;if(a=='stop'||(t.classList.contains('sheet')&&e.target!==t))return;
  if(a=='go'){location.hash=id;return}if(a=='help'){help=!help;render();return}
- if(a=='flt'){flt=id;render();return}if(a=='mod'){modal={t:id,v,g};render();return}if(a=='cmod'){modal=null;render();return}if(a=='share'){share(D.activities.find(x=>x.activity_id==id));return}
+ if(a=='wel'){help=false;modal={t:'welcome'};render();return}if(a=='flt'){flt=id;render();return}if(a=='mod'){modal={t:id,v,g};render();return}if(a=='cmod'){modal=null;render();return}if(a=='share'){share(D.activities.find(x=>x.activity_id==id));return}
  if(a=='cmo'){cm.setMonth(cm.getMonth()+Number(id));render();return}if(a=='cday'){cd=id;render();return}if(a=='newon'){pre=cd;location.hash='#/new';return}
  if(a=='ics'){ics(D.activities.find(x=>x.activity_id==id));return}if(a=='img'){img(D.activities.find(x=>x.activity_id==id));return}
  if(a=='closeimg'){imgUrl=null;render();return}if(a=='shimg'){try{await navigator.share({files:[new File([imgBlob],'match.png',{type:'image/png'})]})}catch(x){}return}
@@ -146,7 +154,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  else if(a=='signup'){code=(await api('signup',{name:val('#nm')})).code;localStorage.setItem('sib_code',code);await load();fresh=true;render()}
  else if(a=='login'){code=val('#lc').trim().toUpperCase();try{await api('bootstrap');localStorage.setItem('sib_code',code);await load();await pend();render()}catch(x){code=null;toast('Unknown code')}}
  else if(a=='cont'){fresh=false;await pend();render()}
- else if(a=='logout'){if(confirm('Log out? Keep your code safe.')){localStorage.clear();code=D=null;render()}}
+ else if(a=='logout'){if(confirm('Log out? Keep your code safe.')){localStorage.removeItem('sib');localStorage.removeItem('sib_code');code=D=null;render()}}
  else if(a=='cg'){const r=await act('createGroup',{name:val('#gn')},'Group created');if(r){modal=null;location.hash='#/g/'+r.group_id}}
  else if(a=='jg'){const r=await act('joinGroup',{invite:val('#jc')},'Joined');if(r){modal=null;location.hash='#/g/'+r.group_id}}
  else if(a=='sv'){if(await act(v?'updateVenue':'addVenue',{group_id:id,venue_id:v,name:val('#vn'),sport:val('#vs'),capacity:val('#vc'),address:val('#va'),url:val('#vu')},'Field saved')){modal=null;render()}}
@@ -164,4 +172,4 @@ document.addEventListener('change',e=>{if(e.target.id=='ng')ngc()});
 async function pend(){const j=sessionStorage.getItem('sib_join'),to=sessionStorage.getItem('sib_to');if(j){sessionStorage.removeItem('sib_join');sessionStorage.removeItem('sib_to');const r=await act('joinGroup',{invite:j},'Joined');if(r)location.hash=to?'#/a/'+to:'#/g/'+r.group_id}}
 addEventListener('hashchange',render);
 (async()=>{const m=location.hash.match(/^#\/join\/(\w+)(?:\/(\w+))?/);if(m){sessionStorage.setItem('sib_join',m[1]);if(m[2])sessionStorage.setItem('sib_to',m[2]);location.hash='#/'}
- render();if(code){await load();await pend();render()}})();
+ render();maybeWelcome();if(code){await load();await pend();render()}})();
