@@ -18,6 +18,11 @@ I hope you will like this new version. If you have any questions about its opera
 Don't hesitate to share this web app with your friends to simplify your organization of sports games! (I used it for padel, running, soccer, tennis, and badminton, so you can add all your sports groups to it)
 
 Thank you again for using the app, it was a pleasure to play with you.`,
-  points: [],
+  points: [
+    { icon: 'user', title: 'Your profile', text: 'Pick a name or a nickname. Your personal code (Profile tab) restores your account on any phone, so keep it safe.' },
+    { icon: 'users', title: 'Groups', text: 'Join a group with an invite link or code, or create your own.' },
+    { icon: 'cal', title: 'Matches', text: "Tap I'm in to take a spot. Spots follow arrival order and extra players wait for a withdrawal." },
+    { icon: 'shield', title: 'Fair play', text: 'Withdrawing less than 24 h before kick-off counts as a late withdrawal in your reliability score.' }
+  ],
   button: "Let's play"
 };
