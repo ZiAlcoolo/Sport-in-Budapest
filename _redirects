@@ -1,0 +1,11 @@
+# Old site pages -> new home page (permanent redirects, forced)
+/activities.html  /  301!
+/activities  /  301!
+/activity.html  /  301!
+/activity  /  301!
+/calendar.html  /  301!
+/calendar  /  301!
+/new-activity.html  /  301!
+/new-activity  /  301!
+/players.html  /  301!
+/players  /  301!
