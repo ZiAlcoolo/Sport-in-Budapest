@@ -67,8 +67,12 @@ withdraw(r){const p=me(r),g=rows('Registrations').find(g=>g.reg_id===r.reg_id&&g
 setPaid(r){const p=me(r),g=rows('Registrations').find(g=>g.reg_id===r.reg_id);if(!g)throw 'Not found';
  const a=rows('Activities').find(a=>a.activity_id===g.activity_id);member(p,a.group_id);upd('Registrations',g._row,{paid:r.paid?1:0});touch(a);},
 setActivity(r){const p=me(r),a=rows('Activities').find(a=>a.activity_id===r.activity_id);if(!a)throw 'Unknown match';member(p,a.group_id);
- const ok=['status','price_total','capacity_override','date','time','duration','description'],f={};
+ const ok=['status','price_total','capacity_override','date','time','duration','description','venue_id'],f={};
  ok.forEach(k=>{if(r.fields&&k in r.fields)f[k]=r.fields[k];});
  if(f.status&&!/^(proposed|confirmed|booked|cancelled)$/.test(f.status))throw 'Bad status';
+ if(('date' in f&&!/^\d{4}-\d\d-\d\d$/.test(f.date))||('time' in f&&!/^\d\d:\d\d$/.test(f.time)))throw 'Date and time required';
+ if('duration' in f){f.duration=Number(f.duration);if(!(f.duration>0&&f.duration<=1440))throw 'Invalid duration';}
+ if('description' in f)f.description=clip(f.description,200);
+ if('venue_id' in f){const v=rows('Venues').find(v=>v.venue_id===f.venue_id&&v.group_id===a.group_id);if(!v)throw 'Choose a field';f.sport=v.sport;}
  f.updated_at=now();upd('Activities',a._row,f);refresh(a.activity_id);}
 };
