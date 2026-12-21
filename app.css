@@ -5,7 +5,7 @@ button,input,select{font:inherit;border:0;color:inherit}button{cursor:pointer;pa
 .i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}.col{display:flex;flex-direction:column;gap:10px}
 .top{height:44px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--g2)}
-.flag{display:flex;border:1px solid #e3e3e3;border-radius:3px;overflow:hidden}.flag i{width:8px;height:14px}
+.flag{display:flex;border:1px solid #e3e3e3;border-radius:3px;overflow:hidden;flex-direction:column;}.flag i{width:20px;height:4px}
 .ib{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.5px #e3e3e3}
 .av{background:var(--red);color:#fff;font-weight:700;font-size:18px;box-shadow:none}
 h1{font-size:34px;line-height:1.05;letter-spacing:-.03em;margin:6px 0 16px}h2{font-size:18px;margin:18px 0 8px}
